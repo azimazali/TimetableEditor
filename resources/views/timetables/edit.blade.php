@@ -74,19 +74,17 @@
             </select>
         </div>
     </div>
-    <br>
+        <br>
         <div class="col-xs-6 col-sm-6 col-md-6">
-                <div class="form-group">
-                    <strong>Time From:</strong>
-                    <input type="text" name="time_from" class="form-control" value="{{ $timetable->time_from }}" placeholder="Time From">
-                </div>
-        </div>
-        <div class="col-xs-6 col-sm-6 col-md-6">
-                <div class="form-group">
-                    <strong>Time To:</strong>
-                    <input type="text" name="time_to" class="form-control" value="{{ $timetable->time_to }}"placeholder="Time To">
-                </div>
-        </div>
+            <div class="form-group">
+                <input type="time" name="time_from" class="form-control" value="{{ $timetable->time_from }}" placeholder="Time From (24H format)">
+            </div>
+    </div>
+    <div class="col-xs-6 col-sm-6 col-md-6">
+            <div class="form-group">
+                <input type="time" name="time_to" class="form-control" value="{{ $timetable->time_to }}" placeholder="Time To (24H format)">
+            </div>
+    </div>
         <br>
         <br>
          <div class="row">

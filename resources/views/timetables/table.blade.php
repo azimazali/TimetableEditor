@@ -41,14 +41,19 @@
             <td>
                 <form action="{{ route('timetables.destroy',$t->id) }}" method="POST">
    
-                <a class="btn btn-info" href="{{ route('timetables.show',$t->id) }}">Show</a>
-    
-                    <a class="btn btn-primary" href="{{ route('timetables.edit',$t->id) }}">Edit</a>
+                <a href="{{ route('timetables.show',$t->id) }}" class="btn btn-info">
+                        <img src="{{ asset('admin/dist/img/eye.png') }}" alt="Show" style="width: 20px; height: 20px;">
+                    </a>    
+                    <a class="btn btn-primary" href="{{ route('timetables.edit',$t->id) }}">
+                        <img src="{{ asset('admin/dist/img/pencil.png') }}" alt="Edit" style="width: 20px; height: 20px;">
+                    </a>
    
                     @csrf
                     @method('DELETE')
       
-                    <button type="submit" class="btn btn-danger">Delete</button>
+                    <button type="submit" class="btn btn-danger">
+                        <img src="{{ asset('admin/dist/img/trash.png') }}" alt="Delete" style="width: 20px; height: 20px;">
+                    </button>
                 </form>
             </td>
         </tr>

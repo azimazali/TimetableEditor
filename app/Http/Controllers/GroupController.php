@@ -89,7 +89,7 @@ class GroupController extends Controller
      */
     public function destroy(Group $group)
     {
-         $student->delete();
+         $group->delete();
   
         return redirect()->route('groups.index')
                         ->with('success','Group deleted successfully');

@@ -90,7 +90,12 @@ class HallController extends Controller
      */
     public function destroy(Hall $hall)
     {
-        $student->delete();
+        if ($hall->timetables()->count() > 0) {
+            return redirect()->route('halls.index')
+                            ->with('error','Hall cannot be deleted because it is used in a timetable.');
+        }
+
+        $hall->delete();
   
         return redirect()->route('halls.index')
                         ->with('success','Hall deleted successfully');

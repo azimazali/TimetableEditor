@@ -22,6 +22,18 @@
             </div>
         </div>
         <div class="col-xs-12 col-sm-12 col-md-12">
+            <div class="form-group">
+                <strong>Phone Number:</strong>
+                {{ $student->phone_number }}
+            </div>
+        </div>
+        <div class="col-xs-12 col-sm-12 col-md-12">
+            <div class="form-group">
+                <strong>Address:</strong>
+                {{ $student->address }}
+            </div>
+        </div>
+        <div class="col-xs-12 col-sm-12 col-md-12">
         <div class="form-group">
                 <strong>Joined On:</strong>
                 {{ $student->created_at }}

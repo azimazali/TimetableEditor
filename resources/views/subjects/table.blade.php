@@ -36,14 +36,20 @@
             <td>
                 <form action="{{ route('subjects.destroy',$s->id) }}" method="POST">
    
-                    <a class="btn btn-info" href="{{ route('subjects.show',$s->id) }}">Show</a>
+                    <a href="{{ route('subjects.show',$s->id) }}" class="btn btn-info">
+                        <img src="{{ asset('admin/dist/img/eye.png') }}" alt="Show" style="width: 20px; height: 20px;">
+                    </a>
     
-                    <a class="btn btn-primary" href="{{ route('subjects.edit',$s->id) }}">Edit</a>
+                    <a class="btn btn-primary" href="{{ route('subjects.edit',$s->id) }}">
+                        <img src="{{ asset('admin/dist/img/pencil.png') }}" alt="Edit" style="width: 20px; height: 20px;">
+                    </a>
    
                     @csrf
                     @method('DELETE')
       
-                    <button type="submit" class="btn btn-danger">Delete</button>
+                    <button type="submit" class="btn btn-danger">
+                        <img src="{{ asset('admin/dist/img/trash.png') }}" alt="Delete" style="width: 20px; height: 20px;">
+                    </button>
                 </form>
             </td>
         </tr>

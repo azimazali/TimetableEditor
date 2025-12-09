@@ -39,6 +39,21 @@
                     <input type="type" class="form-control" name="email" value="{{ $student->email }}" placeholder="Email"></input>
                 </div>
             </div>
+            
+            <div class="col-xs-12 col-sm-12 col-md-12">
+                <div class="form-group">
+                    <strong>Phone Number:</strong>
+                    <input type="text" class="form-control" name="phone_number" value="{{ $student->phone_number }}" placeholder="Phone Number"></input>
+                </div>
+            </div>
+
+             <div class="col-xs-12 col-sm-12 col-md-12">
+                <div class="form-group">
+                    <strong>Address:</strong>
+                    <input type="text" class="form-control" name="address" value="{{ $student->address }}" placeholder="Address"></input>
+                </div>
+            </div>
+
             <div class="col-xs-12 col-sm-12 col-md-12">
                 <div class="form-group">
                     <strong>Password:</strong>

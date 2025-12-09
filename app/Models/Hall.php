@@ -13,4 +13,9 @@ class Hall extends Model
         'lecture_hall_name',
         'lecture_hall_place',
     ];
+
+    public function timetables()
+    {
+        return $this->hasMany(Timetable::class);
+    }
 }
