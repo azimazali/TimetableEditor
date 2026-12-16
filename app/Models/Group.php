@@ -14,6 +14,11 @@ class Group extends Model
         'part',
     ];
 
+    public function users()
+    {
+        return $this->hasMany(User::class);
+    }
+
     public function timetables()
     {
         return $this->hasMany(Timetable::class);

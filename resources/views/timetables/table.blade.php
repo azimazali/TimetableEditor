@@ -5,7 +5,9 @@
                 <h2>Student Timetable</h2>
             </div>
             <div class="pull-right">
-                <a class="btn btn-success" href="{{ route('timetables.create') }}"> Add New Timetable</a>
+                @if (Auth::user()?->isAdmin())
+                    <a class="btn btn-success" href="{{ route('timetables.create') }}"> Add New Timetable</a>
+                @endif
             </div>
         </div>
     </div>
@@ -33,23 +35,23 @@
             <td>{{ substr($t->time_from ?? '', 0, 5) }}</td>
             <td>{{ substr($t->time_to ?? '', 0, 5) }}</td>
             <td>
-                <form action="{{ route('timetables.destroy',$t->id) }}" method="POST">
-   
                 <a href="{{ route('timetables.show',$t->id) }}" class="btn btn-info">
-                        <img src="{{ asset('admin/dist/img/eye.png') }}" alt="Show" style="width: 20px; height: 20px;">
-                    </a>    
+                    <img src="{{ asset('admin/dist/img/eye.png') }}" alt="Show" style="width: 20px; height: 20px;">
+                </a>
+                @if (Auth::user()?->isAdmin())
                     <a class="btn btn-primary" href="{{ route('timetables.edit',$t->id) }}">
                         <img src="{{ asset('admin/dist/img/pencil.png') }}" alt="Edit" style="width: 20px; height: 20px;">
                     </a>
-   
-                    @csrf
-                    @method('DELETE')
-      
-                    <button type="submit" class="btn btn-danger">
-                        <img src="{{ asset('admin/dist/img/trash.png') }}" alt="Delete" style="width: 20px; height: 20px;">
-                    </button>
-                </form>
+                    <form action="{{ route('timetables.destroy',$t->id) }}" method="POST" class="d-inline">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger">
+                            <img src="{{ asset('admin/dist/img/trash.png') }}" alt="Delete" style="width: 20px; height: 20px;">
+                        </button>
+                    </form>
+                @endif
             </td>
         </tr>
         @endforeach
     </table>
+@endsection

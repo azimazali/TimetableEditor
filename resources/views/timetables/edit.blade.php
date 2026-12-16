@@ -59,6 +59,7 @@
                             value="{{ $id }}" {{ old('hall_id', $timetable->hall_id) == $id ? 'selected' : '' }}>{{ $name }}</option>
                     @endforeach
                 </select>
+                <small id="hall-availability-status" class="form-text text-muted mb-2"></small>
             </div>
             <br>
             <br>
@@ -95,4 +96,5 @@
         </div>
    
     </form>
+    @include('timetables._hall_availability_script', ['ignoreId' => $timetable->id])
 @endsection

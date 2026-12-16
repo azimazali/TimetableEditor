@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Timetable;
-use Illuminate\Http\Request;
-use App\Models\Subject;
 use App\Models\Day;
-use App\Models\Hall;
 use App\Models\Group;
-use DB;
+use App\Models\Hall;
+use App\Models\Subject;
+use App\Models\Timetable;
+use App\Services\TimetableClashService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class TimetableController extends Controller
 {
+    public function __construct(private TimetableClashService $clashService)
+    {
+    }
     /**
      * Display a listing of the resource.
      */
@@ -54,6 +58,11 @@ class TimetableController extends Controller
             'time_from' => 'required|date_format:H:i',
             'time_to' => 'required|date_format:H:i|after:time_from',
         ]);
+
+        $clashes = $this->clashService->findClashes($validated);
+        if (!empty($clashes)) {
+            return back()->withInput()->withErrors(['clash' => $clashes]);
+        }
 
         Timetable::create([
             'user_id' => auth()->id(),
@@ -109,10 +118,37 @@ class TimetableController extends Controller
             'time_to' => 'required|date_format:H:i|after:time_from',
         ]);
 
+        $clashes = $this->clashService->findClashes($validated, $timetable->id);
+        if (!empty($clashes)) {
+            return back()->withInput()->withErrors(['clash' => $clashes]);
+        }
+
         $timetable->update($validated);
 
         return redirect()->route('timetables.index')
             ->with('success', 'Timetable updated successfully.');
+    }
+
+    /**
+     * Return halls annotated with availability for the chosen day and time window.
+     */
+    public function availableHalls(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'day_id' => 'required|exists:days,id',
+            'time_from' => 'required|date_format:H:i',
+            'time_to' => 'required|date_format:H:i|after:time_from',
+            'ignore_id' => 'nullable|integer',
+        ]);
+
+        $halls = $this->clashService->getAvailableHalls(
+            (int) $validated['day_id'],
+            $validated['time_from'],
+            $validated['time_to'],
+            isset($validated['ignore_id']) ? (int) $validated['ignore_id'] : null
+        );
+
+        return response()->json(['halls' => $halls]);
     }
 
     /**

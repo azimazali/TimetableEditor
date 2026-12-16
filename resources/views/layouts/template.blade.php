@@ -73,6 +73,9 @@
         </div>
         <div class="info">
           <a href="#" class="d-block">{{ Auth::user()?->name ?? 'Guest' }}</a>
+          @auth
+            <span class="badge badge-info text-uppercase">{{ Auth::user()->role }}</span>
+          @endauth
         </div>
       </div>
 
@@ -109,10 +112,11 @@
               </p>
             </a>
             <ul class="nav nav-treeview">
+              @if (Auth::user()?->isAdmin())
                <li class="nav-item">
                 <a href="{{ route('students.index') }}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
-                  <p>List of Students</p>
+                  <p>Users &amp; Roles</p>
                 </a>
               </li>
               <li class="nav-item">
@@ -133,6 +137,7 @@
                   <p>List of Halls</p>
                 </a>
               </li>
+              @endif
               <li class="nav-item">
                 <a href="{{ route('timetables.index') }}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
@@ -140,6 +145,7 @@
                 </a>
               </li>
             </ul>
+            @auth
              <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();
               document.getElementById('logout-form').submit();">
                                         {{ __('Logout') }}
@@ -148,6 +154,7 @@
               <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                 @csrf
               </form>
+            @endauth
           </li>
         </ul>
       </nav>

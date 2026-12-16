@@ -65,6 +65,13 @@ return [
             'replace_placeholders' => true,
         ],
 
+        'system_status' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/system-status.log'),
+            'level' => 'info',
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

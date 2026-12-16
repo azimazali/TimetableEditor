@@ -31,7 +31,7 @@
             <td>{{ $s->id }}</td>
             <td>{{ $s->subject_code }}</td>
             <td>{{ $s->subject_name }}</td>
-            <td>{{ $s->lecturer_name }}</td>
+            <td>{{ $s->lecturer_display_name }}</td>
             <td>{{ $s->created_at }}</td>
             <td>
                 <form action="{{ route('subjects.destroy',$s->id) }}" method="POST">

@@ -22,9 +22,9 @@
             <th>No</th>
             <th>Name</th>
             <th>Email</th>
-            <th>Address</th>
+            <th>Role</th>
+            <th>Group</th>
             <th>Phone Number</th>
-            <th>Joined On</th>
             <th width="280px">Action</th>
         </tr>
         @foreach ($students as $s)
@@ -32,9 +32,9 @@
             <td>{{ $s->id }}</td>
             <td>{{ $s->name }}</td>
             <td>{{ $s->email }}</td>
-            <td>{{ $s->address }}</td>
+            <td><span class="badge badge-{{ $s->isAdmin() ? 'danger' : ($s->isLecturer() ? 'warning' : 'info') }}">{{ ucfirst($s->role) }}</span></td>
+            <td>{{ $s->group ? $s->group->name . ' (' . $s->group->part . ')' : '—' }}</td>
             <td>{{ $s->phone_number }}</td>
-            <td>{{ $s->created_at }}</td>
             <td>
                 <form action="{{ route('students.destroy',$s->id) }}" method="POST">
    

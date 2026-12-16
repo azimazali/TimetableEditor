@@ -13,7 +13,18 @@ class Subject extends Model
         'subject_code',
         'subject_name',
         'lecturer_name',
+        'lecturer_id',
     ];
+
+    public function lecturer()
+    {
+        return $this->belongsTo(User::class, 'lecturer_id');
+    }
+
+    public function getLecturerDisplayNameAttribute(): string
+    {
+        return $this->lecturer?->name ?? $this->lecturer_name ?? '—';
+    }
 
     public function timetables()
     {

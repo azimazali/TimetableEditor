@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -24,7 +25,15 @@ class Handler extends ExceptionHandler
     public function register(): void
     {
         $this->reportable(function (Throwable $e) {
-            //
+            $request = app()->runningInConsole() ? null : request();
+            $user = $request?->user();
+
+            Log::channel('system_status')->error('Unhandled Exception: ' . get_class($e), [
+                'message' => $e->getMessage(),
+                'location' => basename($e->getFile()) . ':' . $e->getLine(),
+                'url' => $request ? $request->method() . ' ' . $request->fullUrl() : 'CLI',
+                'user' => $user ? "{$user->email} ({$user->role})" : 'guest/cli',
+            ]);
         });
     }
 }

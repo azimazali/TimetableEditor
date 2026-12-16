@@ -39,6 +39,29 @@
                     <input type="email" class="form-control" name="email" value="{{ old('email', $student->email) }}" placeholder="Email">
                 </div>
             </div>
+
+            <div class="col-xs-12 col-sm-6 col-md-6">
+                <div class="form-group">
+                    <strong>Role:</strong>
+                    <select name="role" class="form-control">
+                        @foreach ($roles as $role)
+                            <option value="{{ $role }}" {{ old('role', $student->role) === $role ? 'selected' : '' }}>{{ ucfirst($role) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-xs-12 col-sm-6 col-md-6">
+                <div class="form-group">
+                    <strong>Group (Students only):</strong>
+                    <select name="group_id" class="form-control">
+                        <option value="">-- None --</option>
+                        @foreach ($groups as $group)
+                            <option value="{{ $group->id }}" {{ old('group_id', $student->group_id) == $group->id ? 'selected' : '' }}>{{ $group->name }} ({{ $group->part }})</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
             
             <div class="col-xs-12 col-sm-12 col-md-12">
                 <div class="form-group">

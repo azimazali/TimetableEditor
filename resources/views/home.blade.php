@@ -14,13 +14,14 @@
                         </div>
                     @endif
 
+                    @if (Auth::user()->isAdmin())
                     <div class="row">
                         <div class="col-lg-3 col-6">
                             <!-- small box -->
                             <div class="small-box bg-info">
                                 <div class="inner">
                                     <h3>{{ $studentsCount }}</h3>
-                                    <p>Students</p>
+                                    <p>Users</p>
                                 </div>
                                 <div class="icon">
                                     <i class="ion ion-person-stalker"></i>
@@ -72,6 +73,12 @@
                         </div>
                         <!-- ./col -->
                     </div>
+                    @else
+                    <div class="alert alert-info mb-0">
+                        Welcome, <strong>{{ Auth::user()->name }}</strong> ({{ ucfirst(Auth::user()->role) }}).
+                        <a href="{{ route('timetables.index') }}" class="alert-link ml-2">View Timetables &rarr;</a>
+                    </div>
+                    @endif
                 </div>
             </div>
         </div>

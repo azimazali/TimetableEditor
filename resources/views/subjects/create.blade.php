@@ -38,8 +38,19 @@
         </div>
         <div class="col-xs-6 col-sm-6 col-md-12">
             <div class="form-group">
-                <strong>Lecturer Name:</strong>
-                <input type="text" class="form-control" name="lecturer_name" placeholder="Lecturer Name">
+                <strong>Assigned Lecturer (Account):</strong>
+                <select name="lecturer_id" class="form-control">
+                    <option value="">-- None / Custom Name Below --</option>
+                    @foreach ($lecturers as $id => $name)
+                        <option value="{{ $id }}" {{ old('lecturer_id') == $id ? 'selected' : '' }}>{{ $name }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <div class="col-xs-6 col-sm-6 col-md-12">
+            <div class="form-group">
+                <strong>Lecturer Name (if no account):</strong>
+                <input type="text" class="form-control" name="lecturer_name" value="{{ old('lecturer_name') }}" placeholder="Lecturer Name">
             </div>
         </div>
         <div class="col-xs-12 col-sm-12 col-md-12 text-center">

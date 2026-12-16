@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             DaySeeder::class,
             GroupSeeder::class,
+            UserSeeder::class,
             HallSeeder::class,
             SubjectSeeder::class,
             TimetableSeeder::class,

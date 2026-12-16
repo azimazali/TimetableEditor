@@ -3,16 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Subject;
+use App\Models\User;
 use Illuminate\Http\Request;
-use DB;
+use Illuminate\Validation\Rule;
 
 class SubjectController extends Controller
 {
     public function index()
     {
-        $subjects = Subject::all();
-        
-         return view('subjects.index',compact('subjects'));
+        $subjects = Subject::with('lecturer')->get();
+
+        return view('subjects.index', compact('subjects'));
     }
 
     /**
@@ -20,7 +21,9 @@ class SubjectController extends Controller
      */
     public function create()
     {
-        return view('subjects.create');
+        $lecturers = User::where('role', User::ROLE_LECTURER)->orderBy('name')->pluck('name', 'id');
+
+        return view('subjects.create', compact('lecturers'));
     }
 
     /**
@@ -31,8 +34,16 @@ class SubjectController extends Controller
         $validated = $request->validate([
             'subject_code' => 'required|string|max:50',
             'subject_name' => 'required|string|max:255',
-            'lecturer_name' => 'required|string|max:255',
+            'lecturer_id' => [
+                'nullable',
+                Rule::exists('users', 'id')->where('role', User::ROLE_LECTURER),
+            ],
+            'lecturer_name' => 'nullable|string|max:255|required_without:lecturer_id',
         ]);
+
+        if (!empty($validated['lecturer_id'])) {
+            $validated['lecturer_name'] = User::find($validated['lecturer_id'])?->name ?? $validated['lecturer_name'];
+        }
 
         Subject::create($validated);
 
@@ -45,6 +56,8 @@ class SubjectController extends Controller
      */
     public function show(Subject $subject)
     {
+        $subject->load('lecturer');
+
         return view('subjects.show', compact('subject'));
     }
 
@@ -53,7 +66,9 @@ class SubjectController extends Controller
      */
     public function edit(Subject $subject)
     {
-        return view('subjects.edit', compact('subject'));
+        $lecturers = User::where('role', User::ROLE_LECTURER)->orderBy('name')->pluck('name', 'id');
+
+        return view('subjects.edit', compact('subject', 'lecturers'));
     }
 
     /**
@@ -64,8 +79,16 @@ class SubjectController extends Controller
         $validated = $request->validate([
             'subject_code' => 'required|string|max:50',
             'subject_name' => 'required|string|max:255',
-            'lecturer_name' => 'required|string|max:255',
+            'lecturer_id' => [
+                'nullable',
+                Rule::exists('users', 'id')->where('role', User::ROLE_LECTURER),
+            ],
+            'lecturer_name' => 'nullable|string|max:255|required_without:lecturer_id',
         ]);
+
+        if (!empty($validated['lecturer_id'])) {
+            $validated['lecturer_name'] = User::find($validated['lecturer_id'])?->name ?? $validated['lecturer_name'];
+        }
 
         $subject->update($validated);
 
