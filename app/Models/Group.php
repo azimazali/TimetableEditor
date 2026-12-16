@@ -13,6 +13,11 @@ class Group extends Model
         'name',
         'part',
     ];
+
+    public function timetables()
+    {
+        return $this->hasMany(Timetable::class);
+    }
 }
 
 

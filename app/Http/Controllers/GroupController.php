@@ -30,21 +30,15 @@ class GroupController extends Controller
      */
     public function store(Request $request)
     {
-         $request->validate([
-            'name' => 'required',
-            'part' => 'required',
+        $validated = $request->validate([
+            'name' => 'required|string|max:100',
+            'part' => 'required|string|max:50',
         ]);
 
-        DB::table('groups')->insert([
-            'name' => $request->name,
-            'part' => $request->part,
-            'created_at' => now(),
-        ]);
-  
-        // User::create($request->all());
-   
+        Group::create($validated);
+
         return redirect()->route('groups.index')
-                        ->with('success','Group created successfully.');
+            ->with('success', 'Group created successfully.');
     }
 
     /**
@@ -52,7 +46,7 @@ class GroupController extends Controller
      */
     public function show(Group $group)
     {
-        return view('groups.show',compact('group'));
+        return view('groups.show', compact('group'));
     }
 
     /**
@@ -60,7 +54,7 @@ class GroupController extends Controller
      */
     public function edit(Group $group)
     {
-        return view('groups.edit',compact('group'));
+        return view('groups.edit', compact('group'));
     }
 
     /**
@@ -68,20 +62,15 @@ class GroupController extends Controller
      */
     public function update(Request $request, Group $group)
     {
-         $request->validate([
-            'name' => 'required',
-            'part' => 'required',
+        $validated = $request->validate([
+            'name' => 'required|string|max:100',
+            'part' => 'required|string|max:50',
         ]);
 
-        DB::table('groups')->where('id',$request->id)->update([
-            'name' => $request->name,
-            'part' => $request->part,
-        ]);
-  
-        // $student->update($request->all());
-  
+        $group->update($validated);
+
         return redirect()->route('groups.index')
-                        ->with('success','Group updated successfully');
+            ->with('success', 'Group updated successfully.');
     }
 
     /**
@@ -89,9 +78,14 @@ class GroupController extends Controller
      */
     public function destroy(Group $group)
     {
-         $group->delete();
-  
+        if ($group->timetables()->exists()) {
+            return redirect()->route('groups.index')
+                ->with('error', 'Group cannot be deleted because it is used in a timetable.');
+        }
+
+        $group->delete();
+
         return redirect()->route('groups.index')
-                        ->with('success','Group deleted successfully');
+            ->with('success', 'Group deleted successfully.');
     }
 }

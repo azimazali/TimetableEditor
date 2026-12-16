@@ -10,12 +10,6 @@
         </div>
     </div>
    
-    @if ($message = Session::get('success'))
-        <div class="alert alert-success">
-            <p>{{ $message }}</p>
-        </div>
-    @endif
-   
     <table class="table table-bordered">
         <tr>
             <th>No</th>
@@ -36,8 +30,8 @@
             <td>{{ $t->subject->subject_code }} - {{ $t->subject->subject_name  }}</td>
             <td>{{ $t->hall->lecture_hall_name}} </td>
             <td>{{ $t->group->name}} </td>
-            <td>{{ $t->time_from }}</td>
-            <td>{{ $t->time_to }} </td>
+            <td>{{ substr($t->time_from ?? '', 0, 5) }}</td>
+            <td>{{ substr($t->time_to ?? '', 0, 5) }}</td>
             <td>
                 <form action="{{ route('timetables.destroy',$t->id) }}" method="POST">
    

@@ -12,9 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('subjects', function (Blueprint $table) {
-            $table->increments ('id');
+            $table->increments('id');
             $table->string('subject_code');
             $table->string('subject_name');
+            $table->string('lecturer_name')->nullable();
             $table->timestamps();
         });
     }

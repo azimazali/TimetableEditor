@@ -29,7 +29,7 @@
                 <option value="">-- Choose Day --</option>
                 @foreach ($days as $id => $name)
                     <option
-                        value="{{$id}}" {{ (isset($timetable['day_id']) && $timetable['day_id'] == $id) ? ' selected' : '' }}>{{$name}}</option>
+                        value="{{ $id }}" {{ old('day_id') == $id ? 'selected' : '' }}>{{ $name }}</option>
                 @endforeach
             </select>
         </div>
@@ -42,7 +42,7 @@
                 <option value="">-- Choose Subject --</option>
                 @foreach ($subjects as $id => $name)
                     <option
-                        value="{{$id}}" {{ (isset($timetable['subject_id']) && $timetable['subject_id'] == $id) ? ' selected' : '' }}>{{$name}}</option>
+                        value="{{ $id }}" {{ old('subject_id') == $id ? 'selected' : '' }}>{{ $name }}</option>
                 @endforeach
             </select>
         </div>
@@ -55,7 +55,7 @@
                 <option value="">-- Choose Hall --</option>
                 @foreach ($halls as $id => $name)
                     <option
-                        value="{{$id}}" {{ (isset($timetable['hall_id']) && $timetable['hall_id'] == $id) ? ' selected' : '' }}>{{$name}}</option>
+                        value="{{ $id }}" {{ old('hall_id') == $id ? 'selected' : '' }}>{{ $name }}</option>
                 @endforeach
             </select>
         </div>
@@ -68,7 +68,7 @@
                 <option value="">-- Choose Group --</option>
                 @foreach ($groups as $id => $name)
                     <option
-                        value="{{$id}}" {{ (isset($timetable['group_id']) && $timetable['group_id'] == $id) ? ' selected' : '' }}>{{$name}}</option>
+                        value="{{ $id }}" {{ old('group_id') == $id ? 'selected' : '' }}>{{ $name }}</option>
                 @endforeach
             </select>
         </div>
@@ -77,12 +77,12 @@
     </div>
    <div class="col-xs-6 col-sm-6 col-md-6">
             <div class="form-group">
-                <input type="time" name="time_from" class="form-control" placeholder="Time From (24H format)">
+                <input type="time" name="time_from" class="form-control" value="{{ old('time_from') }}" placeholder="Time From (24H format)">
             </div>
     </div>
     <div class="col-xs-6 col-sm-6 col-md-6">
             <div class="form-group">
-                <input type="time" name="time_to" class="form-control" placeholder="Time To (24H format)">
+                <input type="time" name="time_to" class="form-control" value="{{ old('time_to') }}" placeholder="Time To (24H format)">
             </div>
     </div>
     <br>

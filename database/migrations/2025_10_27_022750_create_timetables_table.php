@@ -12,15 +12,21 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('timetables', function (Blueprint $table) {
-            $table->increments ('id');
-            $table->unsignedInteger ('user_id')->nullable();
-            $table->unsignedInteger ('subject_id')->nullable();
-            $table->unsignedInteger ('day_id')->nullable();
-            $table->unsignedInteger ('hall_id')->nullable();
-            $table->unsignedInteger ('group_id')->nullable();
-            $table->string ('time_from')->nullable();
-            $table->string ('time_to')->nullable();
+            $table->increments('id');
+            $table->unsignedInteger('user_id')->nullable();
+            $table->unsignedInteger('subject_id')->nullable();
+            $table->unsignedInteger('day_id')->nullable();
+            $table->unsignedInteger('hall_id')->nullable();
+            $table->unsignedInteger('group_id')->nullable();
+            $table->time('time_from')->nullable();
+            $table->time('time_to')->nullable();
             $table->timestamps();
+
+            $table->foreign('user_id')->references('id')->on('users');
+            $table->foreign('subject_id')->references('id')->on('subjects');
+            $table->foreign('day_id')->references('id')->on('days');
+            $table->foreign('hall_id')->references('id')->on('halls');
+            $table->foreign('group_id')->references('id')->on('groups');
         });
     }
 

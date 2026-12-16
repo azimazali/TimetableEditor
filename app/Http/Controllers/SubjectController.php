@@ -28,23 +28,16 @@ class SubjectController extends Controller
      */
     public function store(Request $request)
     {
-         $request->validate([
-            'subject_code' => 'required',
-            'subject_name' => 'required',
-            'lecturer_name' => 'required'
+        $validated = $request->validate([
+            'subject_code' => 'required|string|max:50',
+            'subject_name' => 'required|string|max:255',
+            'lecturer_name' => 'required|string|max:255',
         ]);
 
-        DB::table('subjects')->insert([
-            'subject_code' => $request->subject_code,
-            'subject_name' => $request->subject_name,
-            'lecturer_name' => $request->lecturer_name,
-            'created_at' => now(),
-        ]);
-  
-        // User::create($request->all());
-   
+        Subject::create($validated);
+
         return redirect()->route('subjects.index')
-                        ->with('success','Subject created successfully.');
+            ->with('success', 'Subject created successfully.');
     }
 
     /**
@@ -52,7 +45,7 @@ class SubjectController extends Controller
      */
     public function show(Subject $subject)
     {
-        return view('subjects.show',compact('subject'));
+        return view('subjects.show', compact('subject'));
     }
 
     /**
@@ -60,7 +53,7 @@ class SubjectController extends Controller
      */
     public function edit(Subject $subject)
     {
-        return view('subjects.edit',compact('subject'));
+        return view('subjects.edit', compact('subject'));
     }
 
     /**
@@ -68,22 +61,16 @@ class SubjectController extends Controller
      */
     public function update(Request $request, Subject $subject)
     {
-        $request->validate([
-            'subject_code' => 'required',
-            'subject_name' => 'required',
-            'lecturer_name' => 'required',
+        $validated = $request->validate([
+            'subject_code' => 'required|string|max:50',
+            'subject_name' => 'required|string|max:255',
+            'lecturer_name' => 'required|string|max:255',
         ]);
 
-        DB::table('subjects')->where('id',$request->id)->update([
-            'subject_code' => $request->subject_code,
-            'subject_name' => $request->subject_name,
-            'lecturer_name' => $request->lecturer_name
-        ]);
-  
-        // $student->update($request->all());
-  
+        $subject->update($validated);
+
         return redirect()->route('subjects.index')
-                        ->with('success','Subject updated successfully');
+            ->with('success', 'Subject updated successfully.');
     }
 
     /**
@@ -91,9 +78,14 @@ class SubjectController extends Controller
      */
     public function destroy(Subject $subject)
     {
+        if ($subject->timetables()->exists()) {
+            return redirect()->route('subjects.index')
+                ->with('error', 'Subject cannot be deleted because it is used in a timetable.');
+        }
+
         $subject->delete();
-  
+
         return redirect()->route('subjects.index')
-                        ->with('success','Subject deleted successfully');
+            ->with('success', 'Subject deleted successfully.');
     }
 }

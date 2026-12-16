@@ -31,21 +31,15 @@ class HallController extends Controller
      */
     public function store(Request $request)
     {
-         $request->validate([
-            'lecture_hall_name' => 'required',
-            'lecture_hall_place' => 'required',
+        $validated = $request->validate([
+            'lecture_hall_name' => 'required|string|max:100',
+            'lecture_hall_place' => 'required|string|max:255',
         ]);
 
-        DB::table('halls')->insert([
-            'lecture_hall_name' => $request->lecture_hall_name,
-            'lecture_hall_place' => $request->lecture_hall_place,
-            'created_at' => now(),
-        ]);
-  
-        // User::create($request->all());
-   
+        Hall::create($validated);
+
         return redirect()->route('halls.index')
-                        ->with('success','Hall created successfully.');
+            ->with('success', 'Hall created successfully.');
     }
 
     /**
@@ -53,7 +47,7 @@ class HallController extends Controller
      */
     public function show(Hall $hall)
     {
-        return view('halls.show',compact('hall'));
+        return view('halls.show', compact('hall'));
     }
 
     /**
@@ -61,7 +55,7 @@ class HallController extends Controller
      */
     public function edit(Hall $hall)
     {
-        return view('halls.edit',compact('hall'));
+        return view('halls.edit', compact('hall'));
     }
 
     /**
@@ -69,20 +63,15 @@ class HallController extends Controller
      */
     public function update(Request $request, Hall $hall)
     {
-        $request->validate([
-            'lecture_hall_name' => 'required',
-            'lecture_hall_place' => 'required',
+        $validated = $request->validate([
+            'lecture_hall_name' => 'required|string|max:100',
+            'lecture_hall_place' => 'required|string|max:255',
         ]);
 
-        DB::table('halls')->where('id',$request->id)->update([
-            'lecture_hall_name' => $request->lecture_hall_name,
-            'lecture_hall_place' => $request->lecture_hall_place,
-        ]);
-  
-        // $student->update($request->all());
-  
+        $hall->update($validated);
+
         return redirect()->route('halls.index')
-                        ->with('success','Hall updated successfully');
+            ->with('success', 'Hall updated successfully.');
     }
 
     /**
@@ -90,14 +79,14 @@ class HallController extends Controller
      */
     public function destroy(Hall $hall)
     {
-        if ($hall->timetables()->count() > 0) {
+        if ($hall->timetables()->exists()) {
             return redirect()->route('halls.index')
-                            ->with('error','Hall cannot be deleted because it is used in a timetable.');
+                ->with('error', 'Hall cannot be deleted because it is used in a timetable.');
         }
 
         $hall->delete();
-  
+
         return redirect()->route('halls.index')
-                        ->with('success','Hall deleted successfully');
+            ->with('success', 'Hall deleted successfully.');
     }
 }

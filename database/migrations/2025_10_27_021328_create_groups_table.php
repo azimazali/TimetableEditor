@@ -12,9 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('groups', function (Blueprint $table) {
-            $table->increments ('id');
-            $table->string('name') ->nullable();
-            $table->string('part') ->nullable();
+            $table->increments('id');
+            $table->string('name')->nullable();
+            $table->string('part')->nullable();
             $table->timestamps();
         });
     }

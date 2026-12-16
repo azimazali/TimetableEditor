@@ -30,34 +30,34 @@
             <div class="col-xs-12 col-sm-12 col-md-12">
                 <div class="form-group">
                     <strong>Name:</strong>
-                    <input type="text" name="name" value="{{ $student->name }}" class="form-control" placeholder="Name">
+                    <input type="text" name="name" value="{{ old('name', $student->name) }}" class="form-control" placeholder="Name">
                 </div>
             </div>
             <div class="col-xs-12 col-sm-12 col-md-12">
                 <div class="form-group">
                     <strong>Email:</strong>
-                    <input type="type" class="form-control" name="email" value="{{ $student->email }}" placeholder="Email"></input>
+                    <input type="email" class="form-control" name="email" value="{{ old('email', $student->email) }}" placeholder="Email">
                 </div>
             </div>
             
             <div class="col-xs-12 col-sm-12 col-md-12">
                 <div class="form-group">
                     <strong>Phone Number:</strong>
-                    <input type="text" class="form-control" name="phone_number" value="{{ $student->phone_number }}" placeholder="Phone Number"></input>
+                    <input type="text" class="form-control" name="phone_number" value="{{ old('phone_number', $student->phone_number) }}" placeholder="Phone Number">
                 </div>
             </div>
 
              <div class="col-xs-12 col-sm-12 col-md-12">
                 <div class="form-group">
                     <strong>Address:</strong>
-                    <input type="text" class="form-control" name="address" value="{{ $student->address }}" placeholder="Address"></input>
+                    <input type="text" class="form-control" name="address" value="{{ old('address', $student->address) }}" placeholder="Address">
                 </div>
             </div>
 
             <div class="col-xs-12 col-sm-12 col-md-12">
                 <div class="form-group">
                     <strong>Password:</strong>
-                    <input type="password" class="form-control" name="password" placeholder="Password"></input>
+                    <input type="password" class="form-control" name="password" placeholder="Leave blank to keep current password">
                 </div>
             </div>
             <div class="col-xs-12 col-sm-12 col-md-12 text-center">

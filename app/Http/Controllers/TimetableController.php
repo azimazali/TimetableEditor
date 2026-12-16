@@ -17,11 +17,12 @@ class TimetableController extends Controller
      */
     public function index()
     {
-        $timetables = Timetable::with('day', 'subject', 'hall')
-        ->get();
-        
-        return view('timetables.index',compact('timetables'));
-         
+        $timetables = Timetable::with(['day', 'subject', 'hall', 'group'])
+            ->orderBy('day_id')
+            ->orderBy('time_from')
+            ->get();
+
+        return view('timetables.index', compact('timetables'));
     }
 
     /**
@@ -29,17 +30,15 @@ class TimetableController extends Controller
      */
     public function create()
     {
-        $timetables = Timetable::with('day', 'subject', 'hall', 'group');
-
         $days = Day::pluck('day_name', 'id');
 
         $halls = Hall::pluck('lecture_hall_name', 'id');
 
-        $subjects = Subject::pluck('subject_name', 'id', 'subject_code');
+        $subjects = Subject::all()->mapWithKeys(fn ($s) => [$s->id => "{$s->subject_code} - {$s->subject_name}"]);
 
-        $groups = Group::pluck('name', 'id',);
+        $groups = Group::pluck('name', 'id');
 
-        return view('timetables.create', compact('days', 'subjects', 'halls', 'groups', 'timetables'));
+        return view('timetables.create', compact('days', 'subjects', 'halls', 'groups'));
     }
 
     /**
@@ -47,7 +46,7 @@ class TimetableController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'day_id' => 'required|exists:days,id',
             'subject_id' => 'required|exists:subjects,id',
             'hall_id' => 'required|exists:halls,id',
@@ -57,17 +56,17 @@ class TimetableController extends Controller
         ]);
 
         Timetable::create([
-        'user_id' => auth()->user()->id,
-        'day_id' => $request->day_id,
-        'subject_id' => $request->subject_id,
-        'hall_id' => $request->hall_id,
-        'group_id' => $request->group_id,
-        'time_from' => $request->time_from,
-        'time_to' => $request->time_to,
-     ]);
+            'user_id' => auth()->id(),
+            'day_id' => $validated['day_id'],
+            'subject_id' => $validated['subject_id'],
+            'hall_id' => $validated['hall_id'],
+            'group_id' => $validated['group_id'],
+            'time_from' => $validated['time_from'],
+            'time_to' => $validated['time_to'],
+        ]);
 
         return redirect()->route('timetables.index')
-                        ->with('success','Timetables created successfully.');
+            ->with('success', 'Timetable created successfully.');
     }
 
     /**
@@ -75,45 +74,55 @@ class TimetableController extends Controller
      */
     public function show(Timetable $timetable)
     {
-        return view('timetables.show',compact('timetable'));
+        $timetable->load(['day', 'subject', 'hall', 'group']);
+
+        return view('timetables.show', compact('timetable'));
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-     public function edit(Timetable $timetable)
+    public function edit(Timetable $timetable)
     {
         $days = Day::pluck('day_name', 'id');
 
         $halls = Hall::pluck('lecture_hall_name', 'id');
 
-        $subjects = Subject::pluck('subject_name', 'id', 'subject_code');
+        $subjects = Subject::all()->mapWithKeys(fn ($s) => [$s->id => "{$s->subject_code} - {$s->subject_name}"]);
 
-        $groups = Group::pluck('name', 'id',);
+        $groups = Group::pluck('name', 'id');
 
-        return view('timetables.edit',compact('days', 'subjects', 'halls', 'groups', 'timetable'));
-
+        return view('timetables.edit', compact('days', 'subjects', 'halls', 'groups', 'timetable'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-     public function update(Request $request, Timetable $timetable)
+    public function update(Request $request, Timetable $timetable)
     {
-        $timetable->update($request->all());
+        $validated = $request->validate([
+            'day_id' => 'required|exists:days,id',
+            'subject_id' => 'required|exists:subjects,id',
+            'hall_id' => 'required|exists:halls,id',
+            'group_id' => 'required|exists:groups,id',
+            'time_from' => 'required|date_format:H:i',
+            'time_to' => 'required|date_format:H:i|after:time_from',
+        ]);
+
+        $timetable->update($validated);
 
         return redirect()->route('timetables.index')
-                        ->with('success','Timetables updated successfully');
+            ->with('success', 'Timetable updated successfully.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Timetable $timetables)
+    public function destroy(Timetable $timetable)
     {
-        $timetables->delete();
-  
+        $timetable->delete();
+
         return redirect()->route('timetables.index')
-                        ->with('success','Timetabe deleted successfully');
+            ->with('success', 'Timetable deleted successfully.');
     }
 }
