@@ -19,20 +19,43 @@ class TimetableController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $timetables = Timetable::with(['day', 'subject', 'hall', 'group'])
+        $viewMode = $request->query('view', 'grid') === 'table' ? 'table' : 'grid';
+
+        $timetables = Timetable::with(['day', 'subject.lecturer', 'hall', 'group'])
             ->orderBy('day_id')
             ->orderBy('time_from')
             ->get();
 
-        return view('timetables.index', compact('timetables'));
+        $allDays = Day::orderBy('id')->get();
+        $usedDayIds = $timetables->pluck('day_id')->unique()->all();
+        $days = $allDays->filter(fn ($day) => $day->id <= 5 || in_array($day->id, $usedDayIds, true))->values();
+        if ($days->isEmpty()) {
+            $days = $allDays;
+        }
+
+        $minHour = 8;
+        $maxHour = 18;
+        foreach ($timetables as $t) {
+            if ($t->time_from) {
+                $minHour = min($minHour, (int) substr($t->time_from, 0, 2));
+            }
+            if ($t->time_to) {
+                $endHour = (int) substr($t->time_to, 0, 2);
+                $endMin = (int) substr($t->time_to, 3, 2);
+                $maxHour = max($maxHour, $endMin > 0 ? $endHour + 1 : $endHour);
+            }
+        }
+        $hours = range($minHour, max($minHour + 1, $maxHour - 1));
+
+        return view('timetables.index', compact('timetables', 'days', 'hours', 'viewMode'));
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(Request $request)
     {
         $days = Day::pluck('day_name', 'id');
 
@@ -42,7 +65,13 @@ class TimetableController extends Controller
 
         $groups = Group::pluck('name', 'id');
 
-        return view('timetables.create', compact('days', 'subjects', 'halls', 'groups'));
+        $prefill = [
+            'day_id' => $request->query('day_id'),
+            'time_from' => $request->query('time_from'),
+            'time_to' => $request->query('time_to'),
+        ];
+
+        return view('timetables.create', compact('days', 'subjects', 'halls', 'groups', 'prefill'));
     }
 
     /**
@@ -149,6 +178,67 @@ class TimetableController extends Controller
         );
 
         return response()->json(['halls' => $halls]);
+    }
+
+    /**
+     * Reschedule a timetable entry via drag-and-drop on the weekly grid.
+     */
+    public function move(Request $request, Timetable $timetable): JsonResponse
+    {
+        $validated = $request->validate([
+            'day_id' => 'required|exists:days,id',
+            'time_from' => 'required|date_format:H:i',
+            'time_to' => 'nullable|date_format:H:i|after:time_from',
+        ]);
+
+        $timeFrom = $validated['time_from'];
+        if (!empty($validated['time_to'])) {
+            $timeTo = $validated['time_to'];
+        } else {
+            // Preserve original duration in minutes
+            $origStart = strtotime('1970-01-01 ' . substr($timetable->time_from, 0, 5) . ':00');
+            $origEnd = strtotime('1970-01-01 ' . substr($timetable->time_to, 0, 5) . ':00');
+            $durationSeconds = max(3600, $origEnd - $origStart);
+
+            $newStart = strtotime('1970-01-01 ' . $timeFrom . ':00');
+            $newEnd = min(strtotime('1970-01-01 23:59:00'), $newStart + $durationSeconds);
+            $timeTo = date('H:i', $newEnd);
+        }
+
+        $proposed = [
+            'day_id' => (int) $validated['day_id'],
+            'subject_id' => (int) $timetable->subject_id,
+            'hall_id' => (int) $timetable->hall_id,
+            'group_id' => (int) $timetable->group_id,
+            'time_from' => $timeFrom,
+            'time_to' => $timeTo,
+        ];
+
+        $clashes = $this->clashService->findClashes($proposed, $timetable->id);
+        if (!empty($clashes)) {
+            return response()->json([
+                'success' => false,
+                'message' => implode(' ', $clashes),
+                'clashes' => $clashes,
+            ], 422);
+        }
+
+        $timetable->update([
+            'day_id' => $proposed['day_id'],
+            'time_from' => $proposed['time_from'],
+            'time_to' => $proposed['time_to'],
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Timetable rescheduled successfully.',
+            'timetable' => [
+                'id' => $timetable->id,
+                'day_id' => $timetable->day_id,
+                'time_from' => substr($timetable->time_from, 0, 5),
+                'time_to' => substr($timetable->time_to, 0, 5),
+            ],
+        ]);
     }
 
     /**

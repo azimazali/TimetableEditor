@@ -116,7 +116,7 @@
                <li class="nav-item">
                 <a href="{{ route('students.index') }}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
-                  <p>Users &amp; Roles</p>
+                  <p>List of Users &amp; Roles</p>
                 </a>
               </li>
               <li class="nav-item">

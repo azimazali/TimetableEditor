@@ -96,5 +96,5 @@
         </div>
    
     </form>
-    @include('timetables._hall_availability_script', ['ignoreId' => $timetable->id])
+    @include('timetables.partials.hall-availability-script', ['ignoreId' => $timetable->id])
 @endsection

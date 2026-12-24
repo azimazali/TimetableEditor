@@ -29,7 +29,7 @@
                 <option value="">-- Choose Day --</option>
                 @foreach ($days as $id => $name)
                     <option
-                        value="{{ $id }}" {{ old('day_id') == $id ? 'selected' : '' }}>{{ $name }}</option>
+                        value="{{ $id }}" {{ old('day_id', $prefill['day_id'] ?? null) == $id ? 'selected' : '' }}>{{ $name }}</option>
                 @endforeach
             </select>
         </div>
@@ -78,12 +78,12 @@
     </div>
    <div class="col-xs-6 col-sm-6 col-md-6">
             <div class="form-group">
-                <input type="time" name="time_from" class="form-control" value="{{ old('time_from') }}" placeholder="Time From (24H format)">
+                <input type="time" name="time_from" class="form-control" value="{{ old('time_from', $prefill['time_from'] ?? '') }}" placeholder="Time From (24H format)">
             </div>
     </div>
     <div class="col-xs-6 col-sm-6 col-md-6">
             <div class="form-group">
-                <input type="time" name="time_to" class="form-control" value="{{ old('time_to') }}" placeholder="Time To (24H format)">
+                <input type="time" name="time_to" class="form-control" value="{{ old('time_to', $prefill['time_to'] ?? '') }}" placeholder="Time To (24H format)">
             </div>
     </div>
     <br>
@@ -97,5 +97,5 @@
     </div>
    
 </form>
-@include('timetables._hall_availability_script')
+@include('timetables.partials.hall-availability-script')
 @endsection

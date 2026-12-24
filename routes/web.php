@@ -62,6 +62,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/timetables', [App\Http\Controllers\TimetableController::class, 'store'])->name('timetables.store');
         Route::get('/timetables/{timetable}/edit', [App\Http\Controllers\TimetableController::class, 'edit'])->name('timetables.edit');
         Route::put('/timetables/{timetable}', [App\Http\Controllers\TimetableController::class, 'update'])->name('timetables.update');
+        Route::patch('/timetables/{timetable}/move', [App\Http\Controllers\TimetableController::class, 'move'])->name('timetables.move');
         Route::delete('/timetables/{timetable}', [App\Http\Controllers\TimetableController::class, 'destroy'])->name('timetables.destroy');
     });
 
