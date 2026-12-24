@@ -1,66 +1,169 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TimetableEditor
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A web-based academic timetable management and scheduling application built with **Laravel 10**, **AdminLTE 3**, and **MySQL**. TimetableEditor lets administrators manage users, subjects, groups, lecture halls, and weekly class schedules with automatic clash detection, drag-and-drop rescheduling, personalized views for students and lecturers, and `.ics` calendar export.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Visual Weekly Timetable Grid & Table View**
+  - Color-coded Days × Hourly Time Slots calendar grid with a one-click **Grid View / Table View** toggle.
+  - Admins can click any empty slot to add a class with day and time pre-filled, or **drag and drop** class cards to reschedule while preserving class duration.
+- **Automatic Clash Detection**
+  - Blocks overlapping schedules on the same day across **Halls**, **Groups**, and **Lecturers**.
+  - Allows back-to-back slots (e.g., `08:00–10:00` followed by `10:00–12:00`).
+  - Live hall availability indicator on create/edit forms marks halls as `(Available)` or `(Occupied)` in real time.
+- **Role-Based Access Control (RBAC)**
+  - **Admin**: Full CRUD management for Users & Roles, Subjects, Groups, Halls, and Timetables.
+  - **Lecturer**: Read-only timetable access and a personal **My Timetable** view scoped to assigned subjects.
+  - **Student**: Read-only timetable access and a personal **My Timetable** view scoped to their assigned group.
+- **Filtering, Personal Views & Export**
+  - Filter timetables by **Group**, **Hall**, **Lecturer**, and **Subject**.
+  - **My Timetable** (`/my-timetable`) and a Dashboard **Today's Classes** widget tailored to the logged-in user's role.
+  - **Print / PDF** landscape layout (`@media print`) and **`.ics` (iCalendar)** export with weekly recurring events (`RRULE:FREQ=WEEKLY`) for Google Calendar, Apple Calendar, and Outlook.
+- **User Profile Settings**
+  - Accessible from the top-right navbar gear icon (`/profile`).
+  - Students and lecturers can view their name/email (read-only) and update their own **profile picture** and **password**; only administrators can modify names and emails.
+- **System Status & Error Logging**
+  - Dedicated `storage/logs/system-status.log` capturing HTTP 4xx/5xx issues, slow requests, unhandled exception summaries, and on-demand health checks via `php artisan system:status`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Tech Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Architecture**: MVC + Service Layer (`TimetableClashService`, `IcsExportService`)
+- **Backend**: PHP 8.1+ (tested on PHP 8.3), Laravel 10, Laravel UI, Laravel Sanctum
+- **Frontend**: Blade, AdminLTE 3 (Bootstrap 4 + jQuery), Vite 5, Sass
+- **Database**: MySQL 8.x (SQLite in-memory for automated PHPUnit tests)
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Prerequisites
 
-## Laravel Sponsors
+Make sure the following tools are installed on your machine:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- **PHP** >= 8.1 (with `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, `gd` extensions)
+- **Composer** >= 2.x
+- **Node.js** >= 18.x & **npm**
+- **MySQL** >= 8.0 (or MariaDB; tools like Laragon, XAMPP, or Docker work great)
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Installation
 
-## Contributing
+### 1. Clone the repository
+```bash
+git clone https://github.com/azimazali/TimetableEditor.git
+cd TimetableEditor
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 2. Install PHP and Node dependencies
+```bash
+composer install
+npm install
+```
 
-## Code of Conduct
+### 3. Configure the environment
+Copy `.env.example` to `.env` and generate the application key:
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+*(On Windows PowerShell, use `Copy-Item .env.example .env`.)*
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Open `.env` and update your database settings:
+```dotenv
+APP_NAME=TimetableEditor
+APP_URL=http://127.0.0.1:8000
 
-## Security Vulnerabilities
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=timetable_editor
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 4. Create the database, run migrations, and seed starter data
+Create an empty MySQL database named `timetable_editor`, then run:
+```bash
+php artisan migrate --seed
+```
+
+This creates all tables and seeds default days, groups, halls, subjects, sample timetables, and demo user accounts.
+
+### 5. Link public storage (for profile pictures)
+```bash
+php artisan storage:link
+```
+
+### 6. Build frontend assets
+```bash
+npm run build
+```
+*(During active frontend development, you can run `npm run dev` instead.)*
+
+### 7. Start the application
+```bash
+php artisan serve
+```
+Visit **`http://127.0.0.1:8000`** in your browser (or your local virtual host such as `https://timetableeditor.test` if using Laragon/Valet).
+
+---
+
+## Default Demo Accounts
+
+After running `php artisan migrate --seed`, you can sign in with any of these accounts (all share the password **`password`**):
+
+| Role | Email | Password | Access |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin@timetable.test` | `password` | Full CRUD, drag-and-drop scheduling, user & role management |
+| **Lecturer** | `lecturer@timetable.test` | `password` | Read-only timetables, My Timetable (taught subjects), own profile picture & password |
+| **Student** | `student@timetable.test` | `password` | Read-only timetables, My Timetable (assigned group), own profile picture & password |
+
+---
+
+## Useful Commands
+
+- **Run the automated test suite** (uses in-memory SQLite, safe for your local DB):
+  ```bash
+  php artisan test
+  ```
+- **Run a system health check** (verifies app, DB connection, and folder permissions and logs to `storage/logs/system-status.log`):
+  ```bash
+  php artisan system:status
+  ```
+- **Reset and re-seed the database from scratch**:
+  ```bash
+  php artisan migrate:fresh --seed
+  ```
+
+---
+
+## Project Structure
+
+```text
+app/
+├── Console/Commands/       # system:status health check command
+├── Exceptions/             # Exception handler logging to system-status.log
+├── Http/
+│   ├── Controllers/        # Timetable, Student/User, Subject, Group, Hall, Profile, Home
+│   └── Middleware/         # EnsureUserHasRole ('role'), LogSystemStatus
+├── Models/                 # User, Timetable, Subject, Group, Hall, Day
+└── Services/               # TimetableClashService, IcsExportService
+database/
+├── factories/              # UserFactory (with admin/lecturer/student states)
+├── migrations/             # Schema migrations
+└── seeders/                # Day, Group, User, Hall, Subject, Timetable seeders
+resources/views/
+├── layouts/                # AdminLTE main layout (template.blade.php)
+├── profile/                # User profile settings
+└── timetables/             # Weekly grid, table, filters, print styles, forms
+tests/Feature/              # Feature tests covering CRUD, RBAC, clashes, grid, export, profile, logging
+```
+
+---
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
