@@ -35,6 +35,7 @@ class User extends Authenticatable
         'password',
         'phone_number',
         'address',
+        'profile_picture',
         'age',
     ];
 
@@ -71,6 +72,15 @@ class User extends Authenticatable
     public function isStudent(): bool
     {
         return $this->role === self::ROLE_STUDENT;
+    }
+
+    public function getProfilePictureUrlAttribute(): string
+    {
+        if ($this->profile_picture) {
+            return asset('storage/' . $this->profile_picture);
+        }
+
+        return asset('admin/dist/img/user2-160x160.jpg');
     }
 
     public function group()

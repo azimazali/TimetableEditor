@@ -50,7 +50,15 @@
     </ul>
 
     <!-- Right navbar links -->
-    
+    @auth
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item">
+        <a class="nav-link" href="{{ route('profile.edit') }}" title="Profile Settings" aria-label="Profile Settings">
+          <i class="fas fa-cog"></i>
+        </a>
+      </li>
+    </ul>
+    @endauth
   </nav>
   <!-- /.navbar -->
 
@@ -69,10 +77,13 @@
       <!-- Sidebar user panel (optional) -->
       <div class="user-panel mt-3 pb-3 mb-3 d-flex">
         <div class="image">
-          <img src="{{ asset('admin/dist/img/user2-160x160.jpg') }}" class="img-circle elevation-2" alt="User Image">
+          <img src="{{ Auth::user()?->profile_picture_url ?? asset('admin/dist/img/user2-160x160.jpg') }}"
+               class="img-circle elevation-2"
+               alt="User Image"
+               style="width: 34px; height: 34px; object-fit: cover;">
         </div>
         <div class="info">
-          <a href="#" class="d-block">{{ Auth::user()?->name ?? 'Guest' }}</a>
+          <a href="{{ Auth::check() ? route('profile.edit') : '#' }}" class="d-block">{{ Auth::user()?->name ?? 'Guest' }}</a>
           @auth
             <span class="badge badge-info text-uppercase">{{ Auth::user()->role }}</span>
           @endauth
@@ -97,12 +108,23 @@
           <!-- Add icons to the links using the .nav-icon class
                with font-awesome or any other icon font library -->
           <li class="nav-item">
-            <a href="{{ route('home') }}" class="nav-link active">
+            <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">
               <i class="nav-icon fas fa-tachometer-alt"></i>
               <p>
                 Dashboard
               </p>
             </a>
+          </li>
+          @auth
+          <li class="nav-item">
+            <a href="{{ route('timetables.mine') }}" class="nav-link {{ request()->routeIs('timetables.mine') ? 'active' : '' }}">
+              <i class="nav-icon fas fa-calendar-alt"></i>
+              <p>
+                My Timetable
+              </p>
+            </a>
+          </li>
+          @endauth
           <li class="nav-item">
             <a href="#" class="nav-link">
               <i class="nav-icon fas fa-edit"></i>

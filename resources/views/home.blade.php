@@ -74,11 +74,51 @@
                         <!-- ./col -->
                     </div>
                     @else
-                    <div class="alert alert-info mb-0">
+                    <div class="alert alert-info mb-3">
                         Welcome, <strong>{{ Auth::user()->name }}</strong> ({{ ucfirst(Auth::user()->role) }}).
-                        <a href="{{ route('timetables.index') }}" class="alert-link ml-2">View Timetables &rarr;</a>
+                        <a href="{{ route('timetables.mine') }}" class="alert-link ml-2">My Timetable &rarr;</a>
+                        <a href="{{ route('timetables.index') }}" class="alert-link ml-3">All Timetables &rarr;</a>
                     </div>
                     @endif
+
+                    <div class="card card-outline card-primary mt-3 mb-0">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h3 class="card-title mb-0">
+                                <i class="far fa-clock mr-1"></i> Today's Classes ({{ $todayName }})
+                            </h3>
+                            <a href="{{ route('timetables.mine') }}" class="btn btn-xs btn-outline-primary">
+                                Open My Timetable
+                            </a>
+                        </div>
+                        <div class="card-body p-0">
+                            @if ($todayClasses->isEmpty())
+                                <p class="text-muted text-center my-3 mb-3">No classes scheduled for {{ $todayName }}.</p>
+                            @else
+                                <table class="table table-sm table-striped mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Time</th>
+                                            <th>Subject</th>
+                                            <th>Hall</th>
+                                            <th>Group</th>
+                                            <th>Lecturer</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($todayClasses as $class)
+                                            <tr>
+                                                <td>{{ substr($class->time_from, 0, 5) }}–{{ substr($class->time_to, 0, 5) }}</td>
+                                                <td><strong>{{ $class->subject?->subject_code }}</strong> — {{ $class->subject?->subject_name }}</td>
+                                                <td>{{ $class->hall?->lecture_hall_name }}</td>
+                                                <td>{{ $class->group?->name }}</td>
+                                                <td>{{ $class->subject?->lecturer_display_name }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            @endif
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

@@ -22,7 +22,12 @@ Auth::routes();
 Route::middleware(['auth'])->group(function () {
     Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
+    Route::get('/profile', [App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+
+    Route::get('/my-timetable', [App\Http\Controllers\TimetableController::class, 'myTimetable'])->name('timetables.mine');
     Route::get('/timetables', [App\Http\Controllers\TimetableController::class, 'index'])->name('timetables.index');
+    Route::get('/timetables/export/ics', [App\Http\Controllers\TimetableController::class, 'exportIcs'])->name('timetables.export.ics');
 
     Route::middleware(['role:admin'])->group(function () {
         Route::get('/students', [App\Http\Controllers\StudentController::class, 'index'])->name('students.index');

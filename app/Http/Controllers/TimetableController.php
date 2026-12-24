@@ -7,26 +7,147 @@ use App\Models\Group;
 use App\Models\Hall;
 use App\Models\Subject;
 use App\Models\Timetable;
+use App\Models\User;
+use App\Services\IcsExportService;
 use App\Services\TimetableClashService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class TimetableController extends Controller
 {
-    public function __construct(private TimetableClashService $clashService)
-    {
+    public function __construct(
+        private TimetableClashService $clashService,
+        private IcsExportService $icsExportService
+    ) {
     }
+
     /**
-     * Display a listing of the resource.
+     * Display a listing of the resource (with multi-criteria filtering).
      */
     public function index(Request $request)
     {
-        $viewMode = $request->query('view', 'grid') === 'table' ? 'table' : 'grid';
+        $filters = [
+            'group_id' => $request->query('group_id'),
+            'hall_id' => $request->query('hall_id'),
+            'lecturer_id' => $request->query('lecturer_id'),
+            'subject_id' => $request->query('subject_id'),
+        ];
 
-        $timetables = Timetable::with(['day', 'subject.lecturer', 'hall', 'group'])
-            ->orderBy('day_id')
-            ->orderBy('time_from')
-            ->get();
+        $query = Timetable::with(['day', 'subject.lecturer', 'hall', 'group']);
+        $this->applyFilters($query, $filters);
+
+        $timetables = $query->orderBy('day_id')->orderBy('time_from')->get();
+
+        return $this->renderTimetableView($request, $timetables, [
+            'pageTitle' => 'Timetable Schedule',
+            'pageSubtitle' => null,
+            'isPersonalView' => false,
+            'personalNotice' => null,
+            'filters' => $filters,
+            'baseRoute' => 'timetables.index',
+        ]);
+    }
+
+    /**
+     * Display the logged-in user's personalized timetable.
+     */
+    public function myTimetable(Request $request)
+    {
+        $user = $request->user();
+        $query = Timetable::with(['day', 'subject.lecturer', 'hall', 'group']);
+        $personalNotice = null;
+        $subtitle = null;
+
+        if ($user->isStudent()) {
+            if ($user->group_id) {
+                $query->where('group_id', $user->group_id);
+                $user->loadMissing('group');
+                $subtitle = 'Showing classes for your group: ' . ($user->group ? "{$user->group->name} ({$user->group->part})" : '');
+            } else {
+                $query->whereRaw('1 = 0');
+                $personalNotice = 'You have not been assigned to a group yet. Ask an administrator to assign your group so your personal timetable appears here.';
+            }
+        } elseif ($user->isLecturer()) {
+            $query->whereHas('subject', fn (Builder $q) => $q->where('lecturer_id', $user->id));
+            $subtitle = "Showing classes taught by {$user->name}";
+        } else {
+            $subtitle = 'Administrator view — showing all scheduled classes';
+        }
+
+        $timetables = $query->orderBy('day_id')->orderBy('time_from')->get();
+
+        return $this->renderTimetableView($request, $timetables, [
+            'pageTitle' => 'My Timetable',
+            'pageSubtitle' => $subtitle,
+            'isPersonalView' => true,
+            'personalNotice' => $personalNotice,
+            'filters' => [],
+            'baseRoute' => 'timetables.mine',
+        ]);
+    }
+
+    /**
+     * Export filtered or personal timetable as an .ics (iCalendar) file.
+     */
+    public function exportIcs(Request $request): Response
+    {
+        $user = $request->user();
+        $query = Timetable::with(['day', 'subject.lecturer', 'hall', 'group']);
+        $calendarName = 'TimetableEditor Schedule';
+        $filename = 'timetable.ics';
+
+        if ($request->boolean('mine')) {
+            $calendarName = "{$user->name} - My Timetable";
+            $filename = 'my-timetable.ics';
+
+            if ($user->isStudent()) {
+                if ($user->group_id) {
+                    $query->where('group_id', $user->group_id);
+                } else {
+                    $query->whereRaw('1 = 0');
+                }
+            } elseif ($user->isLecturer()) {
+                $query->whereHas('subject', fn (Builder $q) => $q->where('lecturer_id', $user->id));
+            }
+        } else {
+            $this->applyFilters($query, [
+                'group_id' => $request->query('group_id'),
+                'hall_id' => $request->query('hall_id'),
+                'lecturer_id' => $request->query('lecturer_id'),
+                'subject_id' => $request->query('subject_id'),
+            ]);
+        }
+
+        $timetables = $query->orderBy('day_id')->orderBy('time_from')->get();
+        $icsContent = $this->icsExportService->generate($timetables, $calendarName);
+
+        return response($icsContent, 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ]);
+    }
+
+    private function applyFilters(Builder $query, array $filters): void
+    {
+        if (!empty($filters['group_id'])) {
+            $query->where('group_id', $filters['group_id']);
+        }
+        if (!empty($filters['hall_id'])) {
+            $query->where('hall_id', $filters['hall_id']);
+        }
+        if (!empty($filters['subject_id'])) {
+            $query->where('subject_id', $filters['subject_id']);
+        }
+        if (!empty($filters['lecturer_id'])) {
+            $query->whereHas('subject', fn (Builder $q) => $q->where('lecturer_id', $filters['lecturer_id']));
+        }
+    }
+
+    private function renderTimetableView(Request $request, $timetables, array $meta)
+    {
+        $viewMode = $request->query('view', 'grid') === 'table' ? 'table' : 'grid';
 
         $allDays = Day::orderBy('id')->get();
         $usedDayIds = $timetables->pluck('day_id')->unique()->all();
@@ -49,7 +170,20 @@ class TimetableController extends Controller
         }
         $hours = range($minHour, max($minHour + 1, $maxHour - 1));
 
-        return view('timetables.index', compact('timetables', 'days', 'hours', 'viewMode'));
+        $filterOptions = [
+            'groups' => Group::orderBy('name')->get(),
+            'halls' => Hall::orderBy('lecture_hall_name')->get(),
+            'subjects' => Subject::orderBy('subject_code')->get(),
+            'lecturers' => User::where('role', User::ROLE_LECTURER)->orderBy('name')->get(),
+        ];
+
+        return view('timetables.index', array_merge($meta, [
+            'timetables' => $timetables,
+            'days' => $days,
+            'hours' => $hours,
+            'viewMode' => $viewMode,
+            'filterOptions' => $filterOptions,
+        ]));
     }
 
     /**
